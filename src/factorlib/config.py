@@ -1,6 +1,20 @@
+import json
+import os
 from dataclasses import dataclass
+from pathlib import Path
 
-KRX_API_KEY: str = "0684D9C39E7D4B0787BDE4FE549362524A028264"
+
+def _load_krx_key() -> str:
+    """환경변수 → 저장소 루트의 config.json (git에 올리지 않음) 순서로 키를 찾는다."""
+    if os.environ.get("KRX_API_KEY"):
+        return os.environ["KRX_API_KEY"].strip()
+    path = Path(__file__).resolve().parents[2] / "config.json"
+    if path.exists():
+        return json.loads(path.read_text(encoding="utf-8")).get("KRX_API_KEY", "").strip()
+    return ""
+
+
+KRX_API_KEY: str = _load_krx_key()
 KRX_API_BASE: str = "https://data-dbg.krx.co.kr/svc/apis"
 
 TAX_BY_YEAR: dict[int, float] = {
